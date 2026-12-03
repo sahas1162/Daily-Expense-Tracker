@@ -3,12 +3,12 @@ import { CREDIT_TARGET_CATEGORY } from './targets.js';
 export const BACKUP_FORMAT = 'daylight-local-backup';
 export const BACKUP_VERSION = 1;
 
-export function createBackup({ transactions, budgets, categories, targets = [], incomeSources = [], preferences }) {
+export function createBackup({ transactions, budgets, categories, targets = [], incomeSources = [], dues = [], monthlySavingsTargets = {}, preferences }) {
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
-    data: { transactions, budgets, categories, targets, incomeSources, preferences },
+    data: { transactions, budgets, categories, targets, incomeSources, dues, monthlySavingsTargets, preferences },
   };
 }
 
@@ -32,6 +32,27 @@ export function parseBackup(text) {
     throw new Error('The backup must contain unique categories.');
   }
   const categorySet = new Set(categories);
+  const validDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(new Date(`${value}T00:00:00Z`).getTime()) && new Date(`${value}T00:00:00Z`).toISOString().slice(0,10) === value;
+  if (data.dues !== undefined && !Array.isArray(data.dues)) throw new Error('The backup contains invalid lending records.');
+  const dueIds = new Set();
+  const dues = (data.dues || []).map((item) => {
+    if (!item || typeof item.id !== 'string' || !item.id || dueIds.has(item.id) || typeof item.person !== 'string' || !item.person.trim() || item.person.trim().length > 80 ||
+      !Number.isFinite(item.amount) || item.amount <= 0 || !validDate(item.lentDate) || !validDate(item.dueDate) || item.dueDate < item.lentDate ||
+      (item.returned !== undefined && typeof item.returned !== 'boolean') || (item.note !== undefined && (typeof item.note !== 'string' || item.note.length > 300))) {
+      throw new Error('The backup contains an invalid lending record.');
+    }
+    dueIds.add(item.id);
+    return { id:item.id, person:item.person.trim(), amount:item.amount, lentDate:item.lentDate, dueDate:item.dueDate, returned:item.returned===true,
+      ...(typeof item.note==='string'&&item.note.trim()?{note:item.note.trim()}:{}), createdAt:Number.isFinite(item.createdAt)?item.createdAt:Date.now() };
+  });
+  const monthlySavingsTargets = {};
+  if (data.monthlySavingsTargets !== undefined && (!data.monthlySavingsTargets || typeof data.monthlySavingsTargets !== 'object' || Array.isArray(data.monthlySavingsTargets))) {
+    throw new Error('The backup contains invalid monthly savings targets.');
+  }
+  for (const [month, amount] of Object.entries(data.monthlySavingsTargets || {})) {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || !Number.isFinite(amount) || amount <= 0) throw new Error('The backup contains an invalid monthly savings target.');
+    monthlySavingsTargets[month] = amount;
+  }
   const incomeSources = (data.incomeSources || []).map((source) => {
     if (!source || typeof source.id !== 'string' || !source.id || typeof source.name !== 'string' || !source.name.trim() ||
       source.name.trim().length > 60 || !Number.isFinite(source.expectedAmount) || source.expectedAmount <= 0 || !Array.isArray(source.subfields)) {
@@ -114,7 +135,7 @@ export function parseBackup(text) {
   try {
     new Intl.NumberFormat(preferences.locale, { style: 'currency', currency: preferences.currency });
   } catch { throw new Error('The backup contains an unsupported currency or locale.'); }
-  return { exportedAt: backup.exportedAt || null, data: { transactions, budgets, categories, targets, incomeSources, preferences: { currency: preferences.currency, locale: preferences.locale } } };
+  return { exportedAt: backup.exportedAt || null, data: { transactions, budgets, categories, targets, incomeSources, dues, monthlySavingsTargets, preferences: { currency: preferences.currency, locale: preferences.locale } } };
 }
 
 export function mergeBackup(current, incoming) {
@@ -129,6 +150,8 @@ export function mergeBackup(current, incoming) {
     budgets: categories.filter((name) => budgetMap.has(name)).map((name) => budgetMap.get(name)),
     targets: [...current.targets, ...incoming.targets.filter((item) => !targetIds.has(item.id))],
     incomeSources: [...(incoming.incomeSources||[]), ...(current.incomeSources||[]).filter((item) => !new Set((incoming.incomeSources||[]).map((source)=>source.id)).has(item.id))],
+    dues: [...(current.dues||[]), ...(incoming.dues||[]).filter((item) => !new Set((current.dues||[]).map((due)=>due.id)).has(item.id))],
+    monthlySavingsTargets: { ...(current.monthlySavingsTargets||{}), ...(incoming.monthlySavingsTargets||{}) },
     preferences: incoming.preferences,
   };
 }

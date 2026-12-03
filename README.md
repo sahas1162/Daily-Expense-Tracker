@@ -26,9 +26,10 @@ See [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md) for the launch checklist 
 - In-app reminder when an income entry exactly matches the selected source or sub-field expected amount; browser notification when permission is enabled
 - Category and activity filters, search, and CSV export
 - Create, rename, and reorder expense categories; the saved order is reused in expense category pickers
-- Export or restore a versioned JSON backup with entries, receipts, categories, income sources, budgets, targets, currency, and locale
+- Export or restore a versioned JSON backup with entries, receipts, categories, income sources, budgets, targets, lending records, monthly savings targets, currency, and locale
 - Monthly category budgets and reports
 - Daily, monthly, yearly, and custom date range spending targets with browser alerts and a saved in-app notification bell when exceeded
+- Lending records with expected return dates, overdue reminders, and monthly lending totals compared with savings targets
 - Receipt file attachment stored with its expense in this browser
 - Per-browser currency and locale preferences
 - Sample data that is shown on first use

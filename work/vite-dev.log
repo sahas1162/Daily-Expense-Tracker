@@ -7,3 +7,21 @@
 
   ➜  Local:   http://127.0.0.1:5173/
   ➜  press h + enter to show help
+9:45:05 pm [vite] (client) page reload src/backup.js
+9:45:24 pm [vite] (client) page reload src/backup.js
+9:45:55 pm [vite] (client) page reload src/store.js
+9:46:23 pm [vite] (client) page reload src/BackupImportDialog.jsx
+9:46:23 pm [vite] (client) page reload src/BackupImportDialog.jsx
+9:46:57 pm [vite] (client) hmr update /src/styles.css
+9:47:40 pm [vite] (client) page reload src/main.jsx
+9:48:09 pm [vite] (client) page reload src/main.jsx
+9:49:08 pm [vite] (client) page reload src/main.jsx
+9:50:43 pm [vite] (client) page reload src/main.jsx
+9:51:53 pm [vite] (client) page reload src/main.jsx
+9:52:41 pm [vite] (client) page reload src/main.jsx
+9:53:57 pm [vite] (client) page reload src/main.jsx
+9:54:33 pm [vite] (client) page reload src/main.jsx
+9:56:42 pm [vite] (client) page reload src/BackupImportDialog.jsx
+9:59:56 pm [vite] (client) hmr update /src/styles.css
+10:01:02 pm [vite] (client) hmr update /src/styles.css
+10:02:07 pm [vite] (client) hmr update /src/styles.css
