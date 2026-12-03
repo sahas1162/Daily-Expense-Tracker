@@ -21,6 +21,7 @@ See [PRODUCTION-READINESS.md](PRODUCTION-READINESS.md) for the launch checklist 
 
 - Dashboard with monthly income, spending, and balance summaries
 - Expense and income entry, including recurring expense flags
+- Mark expense entries as paid by credit; credit-paid totals can have a daily, monthly, yearly, or custom target with the existing in-app and browser alerts
 - Separate expense categories and income sources; add expected amounts to a source and its optional sub-fields
 - In-app reminder when an income entry exactly matches the selected source or sub-field expected amount; browser notification when permission is enabled
 - Category and activity filters, search, and CSV export

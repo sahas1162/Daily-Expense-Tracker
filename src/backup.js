@@ -1,3 +1,5 @@
+import { CREDIT_TARGET_CATEGORY } from './targets.js';
+
 export const BACKUP_FORMAT = 'daylight-local-backup';
 export const BACKUP_VERSION = 1;
 
@@ -60,6 +62,8 @@ export function parseBackup(text) {
       typeof item.title !== 'string' || !item.title.trim() || !Number.isFinite(item.amount) || item.amount <= 0 ||
       typeof item.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.date) ||
       new Date(`${item.date}T00:00:00Z`).toISOString().slice(0, 10) !== item.date ||
+      (item.paidByCredit !== undefined && typeof item.paidByCredit !== 'boolean') ||
+      (item.type === 'income' && item.paidByCredit !== undefined) ||
       (item.type === 'expense' && !categorySet.has(item.category)) ||
       (item.type === 'income' && item.sourceId && !sourceMap.has(item.sourceId))) {
       throw new Error('The backup contains an invalid transaction.');
@@ -75,6 +79,7 @@ export function parseBackup(text) {
     return {
       id: item.id, type: item.type, title: item.title.trim(), amount: item.amount, date: item.date,
       ...(item.type === 'expense' ? { category:item.category } : {}),
+      ...(item.type === 'expense' && item.paidByCredit === true ? { paidByCredit:true } : {}),
       ...(item.type === 'income' && item.sourceId ? { sourceId:item.sourceId, sourceName:source.name,
         ...(item.subfieldId ? { subfieldId:item.subfieldId, subfieldName:source.subfields.find((field)=>field.id===item.subfieldId).name } : {}) } :
         item.type === 'income' && typeof item.sourceName === 'string' ? { sourceName:item.sourceName,
@@ -94,7 +99,7 @@ export function parseBackup(text) {
 
   const targets = (data.targets || []).map((item) => {
     const validDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00Z`).toISOString().slice(0,10) === value;
-    if (!item || typeof item.id !== 'string' || !item.id || typeof item.category !== 'string' || !categorySet.has(item.category) ||
+    if (!item || typeof item.id !== 'string' || !item.id || typeof item.category !== 'string' || (item.category !== CREDIT_TARGET_CATEGORY && !categorySet.has(item.category)) ||
       !['daily','monthly','yearly','custom'].includes(item.period) || !Number.isFinite(item.amount) || item.amount <= 0 ||
       (item.period === 'custom' && (!validDate(item.startDate) || !validDate(item.endDate) || item.startDate > item.endDate))) {
       throw new Error('The backup contains an invalid spending target.');
