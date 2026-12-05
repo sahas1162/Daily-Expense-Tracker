@@ -13,7 +13,7 @@ export function targetRange(target,now=new Date()){
 }
 export function targetSpent(items,target,now=new Date()){
   const range=targetRange(target,now);
-  return items.filter(item=>item.type==='expense'&&(target.category===CREDIT_TARGET_CATEGORY?item.paidByCredit===true:item.category===target.category)&&item.date>=range.start&&item.date<=range.end).reduce((sum,item)=>sum+item.amount,0);
+  return items.filter(item=>item.type==='expense'&&!item.purseId&&(target.category===CREDIT_TARGET_CATEGORY?item.paidByCredit===true:item.category===target.category)&&item.date>=range.start&&item.date<=range.end).reduce((sum,item)=>sum+item.amount,0);
 }
 export function targetAlertKey(target,now=new Date()){
   const range=targetRange(target,now);
