@@ -85,7 +85,7 @@ function parseDocument(text) {
     throw new Error('This file is not a supported Personal Ledger accounts file.');
   }
   const accounts = document.accounts;
-  if (accounts.some(account => !account || typeof account.id !== 'string' || typeof account.name !== 'string' || typeof account.email !== 'string' || !/^[a-f0-9]{32}$/i.test(account.passwordSalt || '') || !/^[a-f0-9]{64}$/i.test(account.passwordHash || '') || (account.mfaEnabled && typeof account.mfaSecret !== 'string'))) {
+  if (accounts.some(account => !account || typeof account.id !== 'string' || typeof account.name !== 'string' || typeof account.email !== 'string' || !/^[a-f0-9]{32}$/i.test(account.passwordSalt || '') || !/^[a-f0-9]{64}$/i.test(account.passwordHash || '') || (account.mfaEnabled && typeof account.mfaSecret !== 'string') || (account.avatar !== undefined && (typeof account.avatar !== 'string' || !/^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(account.avatar) || account.avatar.length > 700_000)))) {
     throw new Error('The accounts file contains an invalid account record.');
   }
   const rawData = document.data === undefined ? {} : document.data;

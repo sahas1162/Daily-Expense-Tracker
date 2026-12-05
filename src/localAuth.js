@@ -3,7 +3,13 @@ import { readLocalAccounts, saveLocalAccounts } from './localAccountFile.js';
 const PBKDF2_ITERATIONS = 310000;
 
 function publicAccount(account) {
-  return { id: account.id, name: account.name, email: account.email, mfaEnabled: account.mfaEnabled === true };
+  return {
+    id: account.id,
+    name: account.name,
+    email: account.email,
+    mfaEnabled: account.mfaEnabled === true,
+    ...(account.avatar ? { avatar: account.avatar } : {}),
+  };
 }
 
 export async function getLocalAccountById(id) {
@@ -121,11 +127,26 @@ export async function disableLocalMfa(account, code) {
   return { ...account, mfaEnabled: false };
 }
 
+export async function updateLocalAvatar(account, avatarDataUrl) {
+  if (avatarDataUrl !== null && avatarDataUrl !== undefined) {
+    if (typeof avatarDataUrl !== 'string' || !/^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(avatarDataUrl) || avatarDataUrl.length > 700_000) {
+      throw new Error('Choose a valid PNG, JPG, WebP, or GIF image.');
+    }
+  }
+  const cleanAvatar = avatarDataUrl || undefined;
+  await updateAccount(account.id, { avatar: cleanAvatar });
+  const next = { ...account };
+  if (cleanAvatar) next.avatar = cleanAvatar;
+  else delete next.avatar;
+  return next;
+}
+
 async function updateAccount(id, changes) {
   await saveLocalAccounts((await readLocalAccounts()).map(account => {
     if (account.id !== id) return account;
     const updated = { ...account, ...changes };
-    if (changes.mfaSecret === undefined) delete updated.mfaSecret;
+    if (changes.mfaSecret === undefined && 'mfaSecret' in changes) delete updated.mfaSecret;
+    if (changes.avatar === undefined && 'avatar' in changes) delete updated.avatar;
     return updated;
   }));
 }
