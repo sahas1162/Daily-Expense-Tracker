@@ -1,4 +1,4 @@
-# Daylight expense tracker
+# Personal Ledger
 
 A responsive, local-first expense tracking prototype built with React and Node.js.
 

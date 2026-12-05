@@ -36,3 +36,8 @@
 .due-editor .field textarea{font-family:Arial,sans-serif}
 .lending-savings-head b{font-size:12px}.lending-total strong{font-size:18px}.lending-card-main b{font-size:11px}.lending-card-amount strong{font-size:16px}.lending-empty>b{font-size:13px}.lending-month-head h2{font-size:13px}
 .lending-savings-form .amount-input input{flex:1;width:100%;min-width:0}
+.sidebar{overflow-y:auto;overscroll-behavior:contain}.sidebar nav,.side-note,.settings-nav,.saved{flex-shrink:0}.sidebar-fill{flex:1 0 12px}.side-note{margin-top:12px}
+.sidebar{scrollbar-width:thin;scrollbar-color:#d7e3db transparent}.sidebar::-webkit-scrollbar{width:6px}.sidebar::-webkit-scrollbar-track{background:transparent}.sidebar::-webkit-scrollbar-thumb{border-radius:10px;background:#d7e3db}.sidebar::-webkit-scrollbar-thumb:hover{background:#a9c2b1}
+*{scrollbar-width:thin;scrollbar-color:#d7e3db transparent}*::-webkit-scrollbar{width:6px;height:6px}*::-webkit-scrollbar-track{background:transparent}*::-webkit-scrollbar-thumb{border-radius:10px;background:#d7e3db}*::-webkit-scrollbar-thumb:hover{background:#a9c2b1}
+.brand{gap:7px;padding:0 5px;letter-spacing:0}.brand .brand-name{font:700 14px Arial,sans-serif;letter-spacing:-.35px;white-space:nowrap}.brand .beta{font-size:8px;padding:3px 4px;letter-spacing:.45px}
+.note-spark{font-size:0;right:5px;bottom:-2px;color:#dce9e0}.note-spark svg{display:block;width:58px;height:58px}

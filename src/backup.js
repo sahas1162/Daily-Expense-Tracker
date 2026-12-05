@@ -17,7 +17,7 @@ export function parseBackup(text) {
   try { backup = JSON.parse(text); }
   catch { throw new Error('This file is not valid JSON.'); }
   if (backup?.format !== BACKUP_FORMAT || backup?.version !== BACKUP_VERSION) {
-    throw new Error('This is not a supported Daylight backup file.');
+    throw new Error('This is not a supported Personal Ledger backup file.');
   }
   const data = backup.data;
   if (!data || !Array.isArray(data.transactions) || !Array.isArray(data.budgets) || !Array.isArray(data.categories) || !data.preferences) {

@@ -7,7 +7,7 @@ export default function BackupImportDialog({ backup, onClose, onImport }) {
   const receipts = data.transactions.filter((item) => item.receipt).length;
   return <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
     <section className="modal backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-import-title">
-      <div className="modal-head"><div><span className="kicker">MOVE YOUR DAYLIGHT DATA</span><h2 id="backup-import-title">Import backup</h2></div><button className="icon-quiet" onClick={onClose} aria-label="Close"><X size={19}/></button></div>
+      <div className="modal-head"><div><span className="kicker">MOVE YOUR PERSONAL LEDGER DATA</span><h2 id="backup-import-title">Import backup</h2></div><button className="icon-quiet" onClick={onClose} aria-label="Close"><X size={19}/></button></div>
       <p className="backup-file"><FileText size={16}/><strong>{backup.fileName}</strong></p>
       <div className="backup-preview"><div><strong>{data.transactions.length}</strong><span>entries</span></div><div><strong>{data.categories.length}</strong><span>expense categories</span></div><div><strong>{(data.incomeSources||[]).length}</strong><span>income sources</span></div><div><strong>{data.budgets.length}</strong><span>budgets</span></div><div><strong>{(data.targets||[]).length}</strong><span>targets</span></div><div><strong>{receipts}</strong><span>receipts</span></div><div><strong>{(data.dues||[]).length}</strong><span>lending records</span></div><div><strong>{Object.keys(data.monthlySavingsTargets||{}).length}</strong><span>savings targets</span></div></div>
       <div className="import-options">
