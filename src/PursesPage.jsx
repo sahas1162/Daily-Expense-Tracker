@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowDownToLine, ArrowUpRight, Check, Pencil, PiggyBank, Plus, Trash2, Wallet, X } from 'lucide-react';
-import { localDateKey } from './targets.js';
+import { getFormDefaultDate, localDateKey } from './targets.js';
 import { purseBalance } from './purses.js';
 
-export default function PursesPage({ purses, setPurses, items, setItems, purseModal, setPurseModal, fmt, prefs }) {
+export default function PursesPage({ purses, setPurses, items, setItems, purseModal, setPurseModal, fmt, prefs, defaultDate }) {
   const [fundingPurse, setFundingPurse] = useState(null);
   const movements = useMemo(() => [...items].filter(item => item.purseId).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt), [items]);
   function savePurse(purse) {
@@ -40,7 +40,7 @@ export default function PursesPage({ purses, setPurses, items, setItems, purseMo
       </article>;
     })}</div> : <article className="panel purse-empty"><span><Wallet size={22}/></span><b>No purses yet</b><p>Create a purse for a future cost like travel, annual insurance, or school fees. Add money over time, then choose it when recording a related expense.</p><button className="primary" onClick={() => setPurseModal({ mode: 'create' })}><Plus size={17}/>Create a purse</button></article>}
     {purseModal && <PurseEditor mode={purseModal.mode} initial={purseModal.purse} purses={purses} prefs={prefs} onClose={() => setPurseModal(null)} onSave={savePurse}/>}
-    {fundingPurse && <FundPurseEditor purse={fundingPurse} prefs={prefs} fmt={fmt} onClose={() => setFundingPurse(null)} onSave={addFunds}/>}
+    {fundingPurse && <FundPurseEditor purse={fundingPurse} prefs={prefs} fmt={fmt} defaultDate={defaultDate} onClose={() => setFundingPurse(null)} onSave={addFunds}/>}
   </section>;
 }
 
@@ -57,8 +57,8 @@ function PurseEditor({ mode, initial, purses, prefs, onClose, onSave }) {
   return <div className="modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}><section className="modal purse-editor" role="dialog" aria-modal="true" aria-labelledby="purse-editor-title"><div className="modal-head"><div><span className="kicker">PLAN A FUTURE EXPENSE</span><h2 id="purse-editor-title">{mode === 'edit' ? 'Edit purse' : 'Create a purse'}</h2></div><button className="icon-quiet" onClick={onClose} aria-label="Close purse form"><X size={19}/></button></div><form onSubmit={submit}><label className="field">Purse name<input autoFocus maxLength={50} value={name} onChange={event => setName(event.target.value)} placeholder="e.g. Annual insurance"/></label><label className="field">Savings target<div className="amount-input"><span>{new Intl.NumberFormat(prefs.locale, { style: 'currency', currency: prefs.currency, maximumFractionDigits: 0 }).formatToParts(0).find(part => part.type === 'currency')?.value}</span><input type="number" min="0.01" step="0.01" value={target} onChange={event => setTarget(event.target.value)} placeholder="0.00"/></div></label>{error&&<p className="error">{error}</p>}<div className="modal-actions"><button type="button" className="secondary" onClick={onClose}>Cancel</button><button className="primary"><Check size={15}/>{mode === 'edit' ? 'Save purse' : 'Create purse'}</button></div></form></section></div>;
 }
 
-function FundPurseEditor({ purse, prefs, fmt, onClose, onSave }) {
-  const [amount, setAmount] = useState(''), [date, setDate] = useState(localDateKey()), [note, setNote] = useState(''), [error, setError] = useState('');
+function FundPurseEditor({ purse, prefs, fmt, defaultDate, onClose, onSave }) {
+  const [amount, setAmount] = useState(''), [date, setDate] = useState(defaultDate || getFormDefaultDate() || localDateKey()), [note, setNote] = useState(''), [error, setError] = useState('');
   function submit(event) { event.preventDefault(); const value = Number(amount); if (!Number.isFinite(value) || value <= 0) return setError('Enter an amount above zero.'); onSave({ amount: value, date, note: note.trim() || `Added to ${purse.name}` }); }
   return <div className="modal-backdrop" onMouseDown={event => event.target === event.currentTarget && onClose()}><section className="modal purse-editor" role="dialog" aria-modal="true" aria-labelledby="fund-purse-title"><div className="modal-head"><div><span className="kicker">ADD TO {purse.name.toLocaleUpperCase()}</span><h2 id="fund-purse-title">Add funds</h2></div><button className="icon-quiet" onClick={onClose} aria-label="Close add funds form"><X size={19}/></button></div><form onSubmit={submit}><label className="field">Amount<div className="amount-input"><span>{new Intl.NumberFormat(prefs.locale, { style: 'currency', currency: prefs.currency, maximumFractionDigits: 0 }).formatToParts(0).find(part => part.type === 'currency')?.value}</span><input autoFocus type="number" min="0.01" step="0.01" value={amount} onChange={event => setAmount(event.target.value)} placeholder="0.00"/></div><small className="expected-hint">This amount counts as an expense on the date you add it.</small></label><label className="field">Date<input type="date" value={date} onChange={event => setDate(event.target.value)}/></label><label className="field">Note <span className="optional">optional</span><input maxLength={120} value={note} onChange={event => setNote(event.target.value)} placeholder="e.g. Monthly travel savings"/></label>{error&&<p className="error">{error}</p>}<div className="modal-actions"><button type="button" className="secondary" onClick={onClose}>Cancel</button><button className="primary"><Check size={15}/>Add funds</button></div></form></section></div>;
 }

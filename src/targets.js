@@ -4,6 +4,9 @@ export const targetCategoryLabel=(category)=>category===CREDIT_TARGET_CATEGORY?'
 export function localDateKey(date=new Date()){
   return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 }
+let formDefaultDate=localDateKey();
+export function setFormDefaultDate(date){if(/^\d{4}-\d{2}-\d{2}$/.test(date||''))formDefaultDate=date;}
+export function getFormDefaultDate(){return formDefaultDate;}
 export function targetRange(target,now=new Date()){
   const today=localDateKey(now),year=now.getFullYear(),month=String(now.getMonth()+1).padStart(2,'0');
   if(target.period==='daily')return{start:today,end:today,label:'Today'};

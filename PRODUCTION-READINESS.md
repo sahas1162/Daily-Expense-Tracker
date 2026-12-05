@@ -1,13 +1,13 @@
 # Production readiness
 
-This repository currently ships a **device-local authentication prototype**, not a production-ready multi-user finance service. Email addresses, PBKDF2 password hashes, and optional MFA secrets are stored in a user-selected local JSON file; ledger entries remain in browser local storage. Browser-side account partitioning is not server-enforced tenant isolation. Do not collect real customer financial data with this build.
+This repository currently ships a **device-local account and ledger prototype**, not a production-ready multi-user finance service. Email addresses, PBKDF2 password hashes, optional MFA secrets, and per-account ledger data are stored in a user-selected local JSON file. Browser-side account partitioning is not server-enforced tenant isolation. Do not collect real customer financial data with this build.
 
 ## Before publishing this static prototype
 
 - [ ] Use a supported, patched Node.js LTS release and `npm ci` from the committed lockfile.
 - [ ] Create the release with `npm run build`; assess a server-backed identity service before supporting multiple devices or real customer accounts. Local JSON account files are not encrypted and must be protected by the device owner.
 - [ ] Configure the web host's security headers, TLS certificates, SPA fallback and cache behavior. An Apache starting point is in `.htaccess`; verify the required Apache modules are enabled and adjust CSP when origins/features change.
-- [ ] Keep the local JSON account file and browser storage out of public/static directories and prepare protected backups.
+- [ ] Keep the local JSON account file out of public/static directories and prepare protected backups.
 - [ ] Confirm the production build works at its final URL/base path, and check browser console/network errors, keyboard use, mobile layouts and supported browsers.
 - [ ] Generate and archive `npm sbom --sbom-format=cyclonedx`; review license notices and vulnerability advisories for the exact release.
 - [ ] Publish support/contact, privacy, retention, backup/export and incident-response information appropriate to the data and jurisdiction.

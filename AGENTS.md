@@ -2,14 +2,14 @@
 
 ## Project
 
-Personal Ledger is a local-first expense tracker built with React and Vite. UI and local account storage are in `src/`; expense persistence is managed by `src/store.js` in per-account browser storage.
+Personal Ledger is a local-first expense tracker built with React and Vite. UI and local account storage are in `src/`; accounts and per-account expense data are stored together in the user-selected JSON file through `src/localAccountFile.js` and `src/store.js`.
 
 ## Working conventions
 
 - Keep the app local-first. Do not add third-party analytics, remote fonts, or external data services unless the user asks for them.
 - Keep expense and income data compatible with the existing local-storage adapter and versioned JSON backup format.
 - Treat imported backup files as untrusted input. Preserve validation in `src/backup.js`; do not weaken validation to make imports pass.
-- Account records and password hashes are stored in a user-selected local JSON file. Expense data remains as per-account JSON in browser local storage and does not sync. Do not claim encrypted storage, email verification, password recovery, cloud sync, or server-enforced tenant isolation.
+- Account records, password hashes, and each account’s ledger data are stored in a user-selected local JSON file. A browser-local session persists until sign out. Supported browsers can save directly with permission; browsers without direct file access keep an IndexedDB working copy and require downloading updated JSON copies for transfer. Data does not sync between devices. Do not claim encrypted storage, email verification, password recovery, cloud sync, or server-enforced tenant isolation.
 - Match the existing compact React style and reuse existing components, CSS patterns, and Lucide icons where practical.
 - Keep user-facing money formatting tied to the saved currency and locale preferences.
 - For changes to persisted data, consider old browser data and backup compatibility before changing shapes or keys.

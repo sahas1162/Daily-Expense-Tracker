@@ -1,3 +1,5 @@
+import { downloadCurrentAccountFile, flushLocalAccountData, getAccountFileSaveState, readLocalAccountData, reconnectAccountFile, saveLocalAccountData, subscribeAccountFileSaveState } from './localAccountFile.js';
+
 const KEY='daylight.v1.';
 const now=new Date();
 const date=(n)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -16,29 +18,37 @@ export const seedTransactions=[
  {id:'s12',type:'expense',title:'Streaming subscription',category:'Bills',amount:499,date:date(19),note:'Monthly plan',recurring:true,createdAt:1},
 ];
 let activeAccountId=null;
-const storageKey=k=>activeAccountId?`${KEY}account.${encodeURIComponent(activeAccountId)}.${k}`:`${KEY}${k}`;
-const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(storageKey(k)))??f}catch{return f}};
 export const defaultsBudgets=[{name:'Food & drink',limit:12000},{name:'Transport',limit:6000},{name:'Shopping',limit:8000},{name:'Bills',limit:5000}];
 export const defaultCategories=['Food & drink','Transport','Shopping','Bills','Health','Other'];
-// Expense data remains in this browser, scoped to the signed-in account.
 const dataKeys=['transactions','budgets','categories','targets','dues','monthly-savings-targets','purses','prefs','alerted-targets','target-alert-cursors','income-sources','notices'];
+const storageKey=(id,k)=>id?`${KEY}account.${encodeURIComponent(id)}.${k}`:`${KEY}${k}`;
+const fields={transactions:'transactions',budgets:'budgets',categories:'categories',targets:'targets',dues:'dues','monthly-savings-targets':'monthlySavingsTargets',purses:'purses',prefs:'prefs','alerted-targets':'alertedTargets','target-alert-cursors':'targetAlertCursors','income-sources':'incomeSources',notices:'notices'};
+const defaultData=()=>({transactions:[],budgets:defaultsBudgets,categories:defaultCategories,targets:[],dues:[],monthlySavingsTargets:{},purses:[],prefs:{currency:'INR',locale:'en-IN'},alertedTargets:[],targetAlertCursors:{},incomeSources:[],notices:[]});
+let activeData=defaultData();
+function persistActive(){if(activeAccountId)saveLocalAccountData(activeAccountId,activeData).catch(()=>{})}
+function readLegacyAccountData(id){const data={};let found=false;for(const key of dataKeys){const value=localStorage.getItem(storageKey(id,key));if(value===null)continue;try{data[fields[key]]=JSON.parse(value);found=true}catch{}}return found?data:null}
+function clearLegacyAccountData(id){for(const key of dataKeys)localStorage.removeItem(storageKey(id,key))}
 export const store={
- setAccountScope(id){activeAccountId=id||null},
- clearAccountScope(){activeAccountId=null},
- migrateLegacyDataToAccount(id){if(localStorage.getItem(`${KEY}legacy-account-migrated`)==='true')return;const previous=activeAccountId;activeAccountId=id;for(const key of dataKeys){const legacyKey=`${KEY}${key}`,scoped=storageKey(key),legacy=localStorage.getItem(legacyKey);if(legacy===null)continue;if(localStorage.getItem(scoped)!==null){localStorage.removeItem(legacyKey);continue}localStorage.removeItem(legacyKey);try{localStorage.setItem(scoped,legacy)}catch(error){localStorage.setItem(legacyKey,legacy);activeAccountId=previous;throw error}}localStorage.setItem(`${KEY}legacy-account-migrated`,'true');activeAccountId=previous},
- getTransactions:()=>read('transactions',activeAccountId?[]:seedTransactions),saveTransactions:v=>localStorage.setItem(storageKey('transactions'),JSON.stringify(v)),
- getBudgets:()=>read('budgets',defaultsBudgets),saveBudgets:v=>localStorage.setItem(storageKey('budgets'),JSON.stringify(v)),
- getCategories:()=>read('categories',defaultCategories),saveCategories:v=>localStorage.setItem(storageKey('categories'),JSON.stringify(v)),
- getTargets:()=>read('targets',[]),saveTargets:v=>localStorage.setItem(storageKey('targets'),JSON.stringify(v)),
- getDues:()=>read('dues',[]),saveDues:v=>localStorage.setItem(storageKey('dues'),JSON.stringify(v)),
- getMonthlySavingsTargets:()=>read('monthly-savings-targets',{}),saveMonthlySavingsTargets:v=>localStorage.setItem(storageKey('monthly-savings-targets'),JSON.stringify(v)),
- getPurses:()=>read('purses',[]),savePurses:v=>localStorage.setItem(storageKey('purses'),JSON.stringify(v)),
- getIncomeSources:()=>read('income-sources',[]),saveIncomeSources:v=>localStorage.setItem(storageKey('income-sources'),JSON.stringify(v)),
- getPrefs:()=>read('prefs',{currency:'INR',locale:'en-IN'}),savePrefs:v=>localStorage.setItem(storageKey('prefs'),JSON.stringify(v)),
- getAlertedTargets:()=>read('alerted-targets',[]),getTargetAlertCursors:()=>read('target-alert-cursors',{}),
- saveTargetAlertCursor:(key,channel,cursor)=>{const cursors=store.getTargetAlertCursors();localStorage.setItem(storageKey('target-alert-cursors'),JSON.stringify({...cursors,[key]:{...cursors[key],[channel]:cursor}}))},
- getNotices:()=>read('notices',[]),saveNotices:v=>localStorage.setItem(storageKey('notices'),JSON.stringify(v)),
- markTargetAlerted:key=>{const keys=store.getAlertedTargets();if(!keys.includes(key))localStorage.setItem(storageKey('alerted-targets'),JSON.stringify([...keys,key].slice(-500)))},
- writeAll(data){const values={transactions:data.transactions,budgets:data.budgets,categories:data.categories,targets:data.targets||[],dues:data.dues||[],'monthly-savings-targets':data.monthlySavingsTargets||{},purses:data.purses||[],'income-sources':data.incomeSources||[],prefs:data.preferences};const serialized=Object.fromEntries(Object.entries(values).map(([key,value])=>[storageKey(key),JSON.stringify(value)]));if(Object.values(serialized).reduce((total,value)=>total+value.length,0)>2200000)throw new Error('This backup is too large for this browser’s local storage. Export it for safekeeping, then try a backup without some receipt images.');const previous=Object.keys(serialized).map(key=>[key,localStorage.getItem(key)]);try{for(const[key,value]of Object.entries(serialized))localStorage.setItem(key,value);for(const key of ['alerted-targets','target-alert-cursors','notices'])localStorage.removeItem(storageKey(key))}catch(error){for(const[key,value]of previous){if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}throw new Error('The backup could not be saved. This browser may be low on storage space. Your existing data was kept.')}},
- reset:()=>dataKeys.forEach(key=>localStorage.removeItem(storageKey(key))),
+ async setAccountScope(id){activeAccountId=id||null;if(!activeAccountId){activeData=defaultData();return{hasLedgerData:false}}const saved=await readLocalAccountData(activeAccountId),legacy=saved?null:readLegacyAccountData(activeAccountId),hasLedgerData=Boolean(saved||legacy);activeData={...defaultData(),...(saved||legacy||{})};if(!saved){await saveLocalAccountData(activeAccountId,activeData);if(legacy&&getAccountFileSaveState().status==='saved')clearLegacyAccountData(activeAccountId)}return{hasLedgerData}},
+ clearAccountScope(){activeAccountId=null;activeData=defaultData()},
+ migrateLegacyDataToAccount(id){if(localStorage.getItem(`${KEY}legacy-account-migrated`)==='true')return;for(const key of dataKeys){const legacyKey=storageKey(null,key),scoped=storageKey(id,key),legacy=localStorage.getItem(legacyKey);if(legacy===null)continue;if(localStorage.getItem(scoped)!==null){localStorage.removeItem(legacyKey);continue}try{localStorage.setItem(scoped,legacy);localStorage.removeItem(legacyKey)}catch(error){throw new Error('Existing browser data could not be moved to the account. '+error.message)}}localStorage.setItem(`${KEY}legacy-account-migrated`,'true')},
+ getTransactions:()=>activeData.transactions,saveTransactions:v=>{activeData.transactions=v;persistActive()},
+ getBudgets:()=>activeData.budgets,saveBudgets:v=>{activeData.budgets=v;persistActive()},
+ getCategories:()=>activeData.categories,saveCategories:v=>{activeData.categories=v;persistActive()},
+ getTargets:()=>activeData.targets,saveTargets:v=>{activeData.targets=v;persistActive()},
+ getDues:()=>activeData.dues,saveDues:v=>{activeData.dues=v;persistActive()},
+ getMonthlySavingsTargets:()=>activeData.monthlySavingsTargets,saveMonthlySavingsTargets:v=>{activeData.monthlySavingsTargets=v;persistActive()},
+ getPurses:()=>activeData.purses,savePurses:v=>{activeData.purses=v;persistActive()},
+ getIncomeSources:()=>activeData.incomeSources,saveIncomeSources:v=>{activeData.incomeSources=v;persistActive()},
+ getPrefs:()=>activeData.prefs,savePrefs:v=>{activeData.prefs=v;persistActive()},
+ getAlertedTargets:()=>activeData.alertedTargets,getTargetAlertCursors:()=>activeData.targetAlertCursors,
+ saveTargetAlertCursor:(key,channel,cursor)=>{const cursors=store.getTargetAlertCursors();activeData.targetAlertCursors={...cursors,[key]:{...cursors[key],[channel]:cursor}};persistActive()},
+ getNotices:()=>activeData.notices,saveNotices:v=>{activeData.notices=v;persistActive()},
+ markTargetAlerted:key=>{const keys=store.getAlertedTargets();if(!keys.includes(key)){activeData.alertedTargets=[...keys,key].slice(-500);persistActive()}},
+  // Import writes the full validated backup to the selected account file.
+  // Reset rewrites this account's data section in the JSON file.
+  async writeAll(data){if(!activeAccountId)throw new Error('Sign in before importing ledger data.');const previous=activeData;activeData={...activeData,transactions:data.transactions,budgets:data.budgets,categories:data.categories,targets:data.targets||[],dues:data.dues||[],monthlySavingsTargets:data.monthlySavingsTargets||{},purses:data.purses||[],incomeSources:data.incomeSources||[],prefs:data.preferences,alertedTargets:[],targetAlertCursors:{},notices:[]};try{await saveLocalAccountData(activeAccountId,activeData)}catch(error){activeData=previous;throw error}},
+  async reset(){if(!activeAccountId)return;const previous=activeData;activeData=defaultData();try{await saveLocalAccountData(activeAccountId,activeData)}catch(error){activeData=previous;throw error}},
+  reconnectFile:async()=>{await reconnectAccountFile();if(activeAccountId)await flushLocalAccountData(activeAccountId,activeData)},
+  getFileSaveState:()=>getAccountFileSaveState(),subscribeFileSaveState:listener=>subscribeAccountFileSaveState(listener),downloadFileCopy:()=>downloadCurrentAccountFile(),
 };

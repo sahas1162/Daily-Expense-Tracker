@@ -6,6 +6,11 @@ function publicAccount(account) {
   return { id: account.id, name: account.name, email: account.email, mfaEnabled: account.mfaEnabled === true };
 }
 
+export async function getLocalAccountById(id) {
+  const account = (await readLocalAccounts()).find(item => item.id === id);
+  return account ? publicAccount(account) : null;
+}
+
 function bytesToHex(bytes) { return [...new Uint8Array(bytes)].map(value => value.toString(16).padStart(2, '0')).join(''); }
 function hexToBytes(value) { return Uint8Array.from(value.match(/.{1,2}/g) || [], byte => parseInt(byte, 16)); }
 
