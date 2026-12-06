@@ -92,7 +92,7 @@ function App({user,onLogout,onUserUpdate,dataWarning=false}){
   <main className="main">
    <header className="topbar">
     <button className="hamburger" onClick={()=>setDrawer(true)}><LayoutList size={20}/></button>
-    <div className="crumb">My workspace <ChevronRight size={14}/><b>{page}</b></div>
+    <nav className="crumb" aria-label="Breadcrumb"><button type="button" className="crumb-home" onClick={()=>{setPage('Overview');setDrawer(false)}}>My workspace</button> <ChevronRight size={14}/><b>{page}</b></nav>
     <div className="top-right">
      <div style={{position:'relative',display:'inline-flex'}}>
       <button type="button" className={`topbar-date ${dateChanged?'is-selected':''}`} style={{background:dateChanged?'#edf4f0':'transparent'}} onClick={openDatePicker} title="Choose a date to view its transactions">
