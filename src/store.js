@@ -1,4 +1,4 @@
-import { downloadCurrentAccountFile, flushLocalAccountData, getAccountFileSaveState, linkAndSaveAccountFile, readLocalAccountData, reconnectAccountFile, saveLocalAccountData, subscribeAccountFileSaveState } from './localAccountFile.js';
+import { clearBrowserAccountStore, downloadCurrentAccountFile, flushLocalAccountData, flushPendingAccountFileSave, getAccountFileSaveState, linkAndSaveAccountFile, readLocalAccountData, reconnectAccountFile, saveLocalAccountData, subscribeAccountFileSaveState } from './localAccountFile.js';
 
 const KEY='daylight.v1.';
 const now=new Date();
@@ -51,5 +51,7 @@ export const store={
   async reset(){if(!activeAccountId)return;const previous=activeData;activeData=defaultData();try{await saveLocalAccountData(activeAccountId,activeData)}catch(error){activeData=previous;throw error}},
   reconnectFile:async()=>{await reconnectAccountFile();if(activeAccountId)await flushLocalAccountData(activeAccountId,activeData)},
   linkAndSaveFile:async()=>{await linkAndSaveAccountFile();if(activeAccountId)await flushLocalAccountData(activeAccountId,activeData)},
+  flushFile:()=>flushPendingAccountFileSave(),
+  clearBrowserStore:()=>clearBrowserAccountStore(),
   getFileSaveState:()=>getAccountFileSaveState(),subscribeFileSaveState:listener=>subscribeAccountFileSaveState(listener),downloadFileCopy:()=>downloadCurrentAccountFile(),
 };

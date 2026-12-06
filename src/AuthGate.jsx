@@ -13,7 +13,7 @@ export default function AuthGate({children}){
  async function authenticate(values,isNew){const result=isNew?{user:await createLocalAccount(values)}:await signInLocalAccount(values);if(result.mfaRequired)return result;if(isNew)store.migrateLegacyDataToAccount(result.user.id);const scope=await store.setAccountScope(result.user.id);setDataWarning(!isNew&&!scope.hasLedgerData);localStorage.setItem(LOCAL_SESSION_KEY,result.user.id);setUser(result.user);return result}
  async function runFileAction(action){const next=await action();if(['ready','fallback-ready'].includes(next.status))await restoreSession();setFileState(next);return next}
  async function importFile(file){const next=await importAccountFile(file);if(['ready','fallback-ready'].includes(next.status))await restoreSession();setFileState(next);return next}
- function logout(){localStorage.removeItem(LOCAL_SESSION_KEY);store.clearAccountScope();setUser(null)}
+ async function logout(){localStorage.removeItem(LOCAL_SESSION_KEY);store.clearAccountScope();await store.clearBrowserStore();try{setFileState(await initializeAccountFile())}catch(error){setFileState({status:'error',error:error.message})}setUser(null)}
  function updateUser(account){setUser(account)}
  return user?children({user,onLogout:logout,onUserUpdate:updateUser,dataWarning}):<AuthPage onAuthenticate={authenticate} fileState={booting?{status:'loading'}:fileState} onChooseFile={()=>runFileAction(chooseExistingAccountFile)} onCreateFile={()=>runFileAction(createAccountFile)} onReconnectFile={()=>runFileAction(reconnectAccountFile)} onUseCachedFile={()=>runFileAction(useCachedAccountFile)} onCreateFallbackFile={()=>runFileAction(async()=>createFallbackAccountFile())} onImportFile={importFile}/>;
 }

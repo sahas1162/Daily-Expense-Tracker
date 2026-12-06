@@ -75,6 +75,17 @@ async function readCachedDocument() {
   return cached;
 }
 
+async function clearCachedDocument() {
+  const db = await openHandleDb();
+  await new Promise((resolve, reject) => {
+    const transaction = db.transaction(CACHE_STORE, 'readwrite');
+    transaction.objectStore(CACHE_STORE).delete(CACHE_KEY);
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error || new Error('Could not clear the local JSON copy in this browser.'));
+  });
+  db.close();
+}
+
 async function cacheCurrentDocument(status = saveState.status) {
   if (!currentDocument) return;
   const db = await openHandleDb();
@@ -310,6 +321,51 @@ export function createFallbackAccountFile() {
   setSaveState('saved');
   cacheCurrentDocument('saved').catch(error => setSaveState('error', error.message));
   return { status: 'fallback-ready', fileName: currentFileName };
+}
+
+export async function flushPendingAccountFileSave() {
+  if (writeTimer) {
+    clearTimeout(writeTimer);
+    writeTimer = null;
+    const batch = writeWaiters;
+    writeWaiters = [];
+    if (fileHandle && currentDocument) {
+      const snapshot = JSON.stringify(currentDocument, null, 2);
+      writeQueue = writeQueue.catch(() => {}).then(async () => {
+        if (await fileHandle.queryPermission({ mode: 'readwrite' }) !== 'granted') {
+          await cacheCurrentDocument('needs-permission').catch(() => {});
+          return 'needs-permission';
+        }
+        await writeHandle(fileHandle, JSON.parse(snapshot));
+        await cacheCurrentDocument('saved').catch(() => {});
+        return 'saved';
+      });
+      try {
+        const result = await writeQueue;
+        for (const waiter of batch) waiter.resolve();
+        setSaveState(result === 'needs-permission' ? 'needs-permission' : 'saved');
+      } catch (error) {
+        for (const waiter of batch) waiter.reject(error);
+        setSaveState('error', error.message || 'Could not save the JSON file.');
+        throw error;
+      }
+      return;
+    }
+    for (const waiter of batch) waiter.resolve();
+  }
+  await writeQueue.catch(() => {});
+}
+
+export async function clearBrowserAccountStore() {
+  clearTimeout(writeTimer);
+  writeTimer = null;
+  writeWaiters = [];
+  await writeQueue.catch(() => {});
+  await clearCachedDocument().catch(() => {});
+  fileHandle = null;
+  currentDocument = null;
+  currentFileName = '';
+  setSaveState('saved');
 }
 
 export async function readLocalAccounts() {
