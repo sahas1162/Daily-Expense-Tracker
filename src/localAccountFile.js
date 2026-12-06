@@ -204,9 +204,16 @@ export async function initializeAccountFile() {
     fileHandle = handle;
     currentFileName = handle.name || 'Selected JSON file';
     const cached = await readCachedDocument().catch(() => null);
-    return { status: 'permission', fileName: currentFileName, hasCachedCopy: Boolean(cached) };
+    if (cached) {
+      currentDocument = parseDocument(JSON.stringify(cached.document));
+      const needsSync = cached.status === 'dirty' || cached.status === 'needs-permission' || cached.status === 'error';
+      setSaveState(needsSync ? 'needs-permission' : 'saved');
+      return { status: 'ready', fileName: currentFileName, needsPermission: true };
+    }
+    return { status: 'permission', fileName: currentFileName, hasCachedCopy: false };
   }
   await readHandle(handle);
+  setSaveState('saved');
   return { status: 'ready', fileName: currentFileName };
 }
 
@@ -222,7 +229,14 @@ export async function reconnectAccountFile() {
   if (!handle) return { status: 'unselected' };
   const permission = await handle.requestPermission({ mode: 'readwrite' });
   if (permission !== 'granted') throw new Error('Allow Personal Ledger to access the selected JSON file to continue.');
-  await readHandle(handle);
+  fileHandle = handle;
+  currentFileName = handle.name || 'Selected JSON file';
+  if (currentDocument) {
+    await writeHandle(handle, currentDocument);
+    await cacheCurrentDocument('saved').catch(() => {});
+  } else {
+    await readHandle(handle);
+  }
   setSaveState('saved');
   return { status: 'ready', fileName: currentFileName };
 }
@@ -311,7 +325,7 @@ export async function flushLocalAccountData(accountId, data) {
 }
 
 function setSaveState(status, error = '') {
-  saveState = { status, error };
+  saveState = { status, error, fileName: currentFileName };
   for (const listener of saveListeners) listener(saveState);
 }
 
@@ -356,13 +370,17 @@ function persistDocument({ immediateDownload }) {
     writeWaiters = [];
     const snapshot = JSON.stringify(currentDocument, null, 2);
     writeQueue = writeQueue.catch(() => {}).then(async () => {
-      if (await fileHandle.queryPermission({ mode: 'readwrite' }) !== 'granted') throw new Error('File permission expired. Reconnect the JSON file to save changes.');
+      if (await fileHandle.queryPermission({ mode: 'readwrite' }) !== 'granted') {
+        await cacheCurrentDocument('needs-permission').catch(() => {});
+        return 'needs-permission';
+      }
       await writeHandle(fileHandle, JSON.parse(snapshot));
+      await cacheCurrentDocument('saved').catch(() => {});
+      return 'saved';
     });
-    writeQueue.then(() => {
+    writeQueue.then((result) => {
       for (const waiter of batch) waiter.resolve();
-      if (!writeTimer && !writeWaiters.length) setSaveState('saved');
-      cacheCurrentDocument('saved').catch(() => {});
+      if (!writeTimer && !writeWaiters.length) setSaveState(result === 'needs-permission' ? 'needs-permission' : 'saved');
     }).catch(error => {
       for (const waiter of batch) waiter.reject(error);
       setSaveState('error', error.message || 'Could not save the JSON file.');
