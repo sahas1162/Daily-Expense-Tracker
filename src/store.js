@@ -1,4 +1,4 @@
-import { downloadCurrentAccountFile, flushLocalAccountData, getAccountFileSaveState, readLocalAccountData, reconnectAccountFile, saveLocalAccountData, subscribeAccountFileSaveState } from './localAccountFile.js';
+import { downloadCurrentAccountFile, flushLocalAccountData, getAccountFileSaveState, linkAndSaveAccountFile, readLocalAccountData, reconnectAccountFile, saveLocalAccountData, subscribeAccountFileSaveState } from './localAccountFile.js';
 
 const KEY='daylight.v1.';
 const now=new Date();
@@ -50,5 +50,6 @@ export const store={
   async writeAll(data){if(!activeAccountId)throw new Error('Sign in before importing ledger data.');const previous=activeData;activeData={...activeData,transactions:data.transactions,budgets:data.budgets,categories:data.categories,targets:data.targets||[],dues:data.dues||[],monthlySavingsTargets:data.monthlySavingsTargets||{},purses:data.purses||[],incomeSources:data.incomeSources||[],prefs:data.preferences,alertedTargets:[],targetAlertCursors:{},notices:[]};try{await saveLocalAccountData(activeAccountId,activeData)}catch(error){activeData=previous;throw error}},
   async reset(){if(!activeAccountId)return;const previous=activeData;activeData=defaultData();try{await saveLocalAccountData(activeAccountId,activeData)}catch(error){activeData=previous;throw error}},
   reconnectFile:async()=>{await reconnectAccountFile();if(activeAccountId)await flushLocalAccountData(activeAccountId,activeData)},
+  linkAndSaveFile:async()=>{await linkAndSaveAccountFile();if(activeAccountId)await flushLocalAccountData(activeAccountId,activeData)},
   getFileSaveState:()=>getAccountFileSaveState(),subscribeFileSaveState:listener=>subscribeAccountFileSaveState(listener),downloadFileCopy:()=>downloadCurrentAccountFile(),
 };

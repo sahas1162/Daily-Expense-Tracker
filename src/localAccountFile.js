@@ -224,6 +224,24 @@ export async function useCachedAccountFile() {
   return loaded;
 }
 
+export async function linkAndSaveAccountFile() {
+  if (!supportsDirectFiles()) throw new Error('Direct file saving is not available in this browser.');
+  if (!currentDocument) throw new Error('No ledger data is loaded to save.');
+  const [handle] = await window.showOpenFilePicker({
+    multiple: false,
+    mode: 'readwrite',
+    types: [{ description: 'Personal Ledger account file', accept: { 'application/json': ['.json'] } }],
+  });
+  await askFilePermission(handle);
+  await writeHandle(handle, currentDocument);
+  fileHandle = handle;
+  currentFileName = handle.name || 'Selected JSON file';
+  await storeHandle(handle);
+  await cacheCurrentDocument('saved').catch(() => {});
+  setSaveState('saved');
+  return { status: 'ready', fileName: currentFileName };
+}
+
 export async function reconnectAccountFile() {
   const handle = fileHandle || await getStoredHandle();
   if (!handle) return { status: 'unselected' };
