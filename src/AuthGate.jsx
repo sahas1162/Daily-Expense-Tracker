@@ -1,7 +1,7 @@
 import React,{useEffect,useState}from'react';
 import{store}from'./store.js';
 import{createLocalAccount,getLocalAccountById,signInLocalAccount}from'./localAuth.js';
-import{chooseExistingAccountFile,createAccountFile,createFallbackAccountFile,importAccountFile,initializeAccountFile,reconnectAccountFile}from'./localAccountFile.js';
+import{chooseExistingAccountFile,createAccountFile,createFallbackAccountFile,importAccountFile,initializeAccountFile,reconnectAccountFile,useCachedAccountFile}from'./localAccountFile.js';
 import AuthPage from'./AuthPage.jsx';
 
 const LOCAL_SESSION_KEY='personal-ledger.active-account';
@@ -15,5 +15,5 @@ export default function AuthGate({children}){
  async function importFile(file){const next=await importAccountFile(file);if(['ready','fallback-ready'].includes(next.status))await restoreSession();setFileState(next);return next}
  function logout(){localStorage.removeItem(LOCAL_SESSION_KEY);store.clearAccountScope();setUser(null)}
  function updateUser(account){setUser(account)}
- return user?children({user,onLogout:logout,onUserUpdate:updateUser,dataWarning}):<AuthPage onAuthenticate={authenticate} fileState={booting?{status:'loading'}:fileState} onChooseFile={()=>runFileAction(chooseExistingAccountFile)} onCreateFile={()=>runFileAction(createAccountFile)} onReconnectFile={()=>runFileAction(reconnectAccountFile)} onCreateFallbackFile={()=>runFileAction(async()=>createFallbackAccountFile())} onImportFile={importFile}/>;
+ return user?children({user,onLogout:logout,onUserUpdate:updateUser,dataWarning}):<AuthPage onAuthenticate={authenticate} fileState={booting?{status:'loading'}:fileState} onChooseFile={()=>runFileAction(chooseExistingAccountFile)} onCreateFile={()=>runFileAction(createAccountFile)} onReconnectFile={()=>runFileAction(reconnectAccountFile)} onUseCachedFile={()=>runFileAction(useCachedAccountFile)} onCreateFallbackFile={()=>runFileAction(async()=>createFallbackAccountFile())} onImportFile={importFile}/>;
 }

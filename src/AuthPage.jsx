@@ -2,7 +2,7 @@ import React,{useState}from'react';
 import{ArrowRight,Eye,EyeOff,FileJson2,KeyRound,Leaf,LockKeyhole,Mail,UserRound}from'lucide-react';
 import'./auth.css';
 
-export default function AuthPage({onAuthenticate,fileState,onChooseFile,onCreateFile,onReconnectFile,onCreateFallbackFile,onImportFile}){
+export default function AuthPage({onAuthenticate,fileState,onChooseFile,onCreateFile,onReconnectFile,onUseCachedFile,onCreateFallbackFile,onImportFile}){
  const[mode,setMode]=useState('login'),[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[code,setCode]=useState(''),[mfaRequired,setMfaRequired]=useState(false),[showPassword,setShowPassword]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  async function submit(event){event.preventDefault();setBusy(true);setError('');try{const result=await onAuthenticate({name,email,password,...(mfaRequired?{code}:{})},mode==='register');if(result?.mfaRequired){setMfaRequired(true);return}setMfaRequired(false)}catch(exception){setError(exception.message||'Could not sign in. Try again.')}finally{setBusy(false)}}
  async function fileAction(action){setBusy(true);setError('');try{await action()}catch(exception){if(exception.name!=='AbortError')setError(exception.message||'Could not open the account file.')}finally{setBusy(false)}}
@@ -14,7 +14,7 @@ export default function AuthPage({onAuthenticate,fileState,onChooseFile,onCreate
    {fileState.fileName&&<p className="auth-file-status">Selected file: <b>{fileState.fileName}</b></p>}
    {fileState.error&&<p className="auth-error" role="alert">{fileState.error}</p>}
    {fileState.status==='loading'?<div className="auth-file-loading" aria-label="Loading"/>:<div className="auth-file-actions">
-    {fileState.status==='permission'&&<button type="button" className="auth-submit" disabled={busy} onClick={()=>fileAction(onReconnectFile)}>Allow access to saved file<ArrowRight size={17}/></button>}
+    {fileState.status==='permission'&&<><button type="button" className="auth-submit" disabled={busy} onClick={()=>fileAction(onReconnectFile)}>Allow access to saved file<ArrowRight size={17}/></button>{fileState.hasCachedCopy&&<button type="button" className="secondary" disabled={busy} onClick={()=>fileAction(onUseCachedFile)}>Continue with browser copy (skip refresh prompt)</button>}</>}
     {fileState.status!=='fallback'&&<><button type="button" className="secondary" disabled={busy} onClick={()=>fileAction(onChooseFile)}><FileJson2 size={16}/>Choose existing JSON file</button><button type="button" className="secondary" disabled={busy} onClick={()=>fileAction(onCreateFile)}><FileJson2 size={16}/>Create account JSON file</button></>}
     {fileState.status==='fallback'&&<><label className="secondary auth-file-picker"><FileJson2 size={16}/>Choose an account JSON file<input type="file" accept=".json,application/json" onChange={importFile}/></label><button type="button" className="secondary" disabled={busy} onClick={()=>fileAction(onCreateFallbackFile)}>Create a new account file</button><small>This browser keeps a local working copy after you import the file. Download updates for backup or use in another browser.</small></>}
    </div>}

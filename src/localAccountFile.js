@@ -42,6 +42,17 @@ async function storeHandle(handle) {
   db.close();
 }
 
+async function clearStoredHandle() {
+  const db = await openHandleDb();
+  await new Promise((resolve, reject) => {
+    const transaction = db.transaction(HANDLE_STORE, 'readwrite');
+    transaction.objectStore(HANDLE_STORE).delete(HANDLE_KEY);
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error || new Error('Could not clear the saved file selection.'));
+  });
+  db.close();
+}
+
 async function getStoredHandle() {
   const db = await openHandleDb();
   const handle = await new Promise((resolve, reject) => {
@@ -149,6 +160,7 @@ async function readHandle(handle) {
   fileHandle = handle;
   currentDocument = document;
   currentFileName = handle.name || 'Selected JSON file';
+  await cacheCurrentDocument('saved').catch(() => {});
   return document;
 }
 
@@ -169,25 +181,40 @@ async function askFilePermission(handle) {
   if (permission !== 'granted') throw new Error('Allow Personal Ledger to access the selected JSON file to continue.');
 }
 
+async function loadCachedFallback() {
+  const cached = await readCachedDocument();
+  if (!cached) return null;
+  fileHandle = null;
+  currentDocument = parseDocument(JSON.stringify(cached.document));
+  currentFileName = cached.fileName || 'personal-ledger-accounts.json';
+  setSaveState(['dirty', 'downloaded'].includes(cached.status) ? cached.status : 'saved');
+  return { status: 'fallback-ready', fileName: currentFileName, cached: true };
+}
+
 export async function initializeAccountFile() {
   if (!supportsDirectFiles()) {
-    const cached = await readCachedDocument();
-    if (!cached) return { status: 'fallback' };
-    currentDocument = parseDocument(JSON.stringify(cached.document));
-    currentFileName = cached.fileName || 'personal-ledger-accounts.json';
-    setSaveState(['dirty', 'downloaded'].includes(cached.status) ? cached.status : 'saved');
-    return { status: 'fallback-ready', fileName: currentFileName, cached: true };
+    return (await loadCachedFallback()) || { status: 'fallback' };
   }
   const handle = await getStoredHandle();
-  if (!handle) return { status: 'unselected' };
+  if (!handle) {
+    return (await loadCachedFallback()) || { status: 'unselected' };
+  }
   const permission = await handle.queryPermission({ mode: 'readwrite' });
   if (permission !== 'granted') {
     fileHandle = handle;
     currentFileName = handle.name || 'Selected JSON file';
-    return { status: 'permission', fileName: currentFileName };
+    const cached = await readCachedDocument().catch(() => null);
+    return { status: 'permission', fileName: currentFileName, hasCachedCopy: Boolean(cached) };
   }
   await readHandle(handle);
   return { status: 'ready', fileName: currentFileName };
+}
+
+export async function useCachedAccountFile() {
+  const loaded = await loadCachedFallback();
+  if (!loaded) throw new Error('No saved browser copy was found. Allow access to your JSON file instead.');
+  await clearStoredHandle().catch(() => {});
+  return loaded;
 }
 
 export async function reconnectAccountFile() {
@@ -228,6 +255,7 @@ export async function createAccountFile() {
     fileHandle = handle;
     currentDocument = initial;
     currentFileName = handle.name || 'Selected JSON file';
+    await cacheCurrentDocument('saved').catch(() => {});
   }
   await storeHandle(handle);
   return { status: 'ready', fileName: currentFileName };
@@ -334,6 +362,7 @@ function persistDocument({ immediateDownload }) {
     writeQueue.then(() => {
       for (const waiter of batch) waiter.resolve();
       if (!writeTimer && !writeWaiters.length) setSaveState('saved');
+      cacheCurrentDocument('saved').catch(() => {});
     }).catch(error => {
       for (const waiter of batch) waiter.reject(error);
       setSaveState('error', error.message || 'Could not save the JSON file.');
