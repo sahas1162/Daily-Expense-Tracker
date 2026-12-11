@@ -368,6 +368,12 @@ export async function clearBrowserAccountStore() {
   setSaveState('saved');
 }
 
+export async function resetAccountFileSelection() {
+  await clearBrowserAccountStore();
+  await clearStoredHandle().catch(() => {});
+  return { status: supportsDirectFiles() ? 'unselected' : 'fallback' };
+}
+
 export async function readLocalAccounts() {
   if (currentDocument) return currentDocument.accounts;
   throw new Error('Choose or create your local accounts JSON file first.');
