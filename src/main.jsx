@@ -7,6 +7,7 @@ import PursesPage from'./PursesPage.jsx';
 import AnalyticsPage from'./AnalyticsPage.jsx';
 import MfaSettings from'./MfaSettings.jsx';
 import AvatarSettings,{Avatar}from'./AvatarSettings.jsx';
+import BrandLogo from'./BrandLogo.jsx';
 import AssistantChatbot from'./AssistantChatbot.jsx';
 import{isMonthlyExpense,purseBalance}from'./purses.js';
 import{CREDIT_TARGET_CATEGORY,localDateKey,setFormDefaultDate,targetAlertKey,targetCategoryLabel,targetRange,targetSpent}from'./targets.js';
@@ -87,7 +88,7 @@ function App({user,onLogout,onUserUpdate,dataWarning=false}){
  function replayTour(){setTour({kind:'welcome',steps:APP_TOUR_MODULES,index:0});setPage('Overview')}
   function runTourAction(){switch(tour?.steps[tour.index]?.action){case'entry':setModal(true);break;case'target':setTargetModal({mode:'create'});break;case'due':setDueModal({mode:'create'});break;case'purse':setPurseModal({mode:'create'});break;case'income-source':setIncomeSourceModal({mode:'create'});break;case'category':setCategoryModal({mode:'create'});break;default:break}}
  return <div className="shell">
-  <aside className={`sidebar ${drawer?'open':''}`}><div className="brand"><span className="brand-icon"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 2.5h7l4 4v9A1.5 1.5 0 0 1 13.5 17h-9A1.5 1.5 0 0 1 3 15.5V4a1.5 1.5 0 0 1 1-1.5Z"/><path d="M11 2.8V7h4M6 8.5h5M6 11h3"/><path d="M10.5 15c.1-2 1.6-3.2 4-3.3-.1 2-1.4 3.4-4 3.5Z" stroke="#c5ddcb"/><path d="m10.5 15 2.1-2" stroke="#c5ddcb"/></svg></span><span className="brand-name">Personal Ledger</span><span className="beta">BETA</span><button className="mobile-close" onClick={()=>setDrawer(false)}><X size={18}/></button></div>
+  <aside className={`sidebar ${drawer?'open':''}`}><div className="brand"><span className="brand-icon"><BrandLogo size={27}/></span><span className="brand-name">Personal Ledger</span><span className="beta">BETA</span><button className="mobile-close" onClick={()=>setDrawer(false)}><X size={18}/></button></div>
    <div className="account-menu" ref={accountMenuRef}>
     <button type="button" className="account" aria-expanded={accountMenuOpen} aria-haspopup="menu" onClick={()=>setAccountMenuOpen(open=>!open)}><Avatar user={user}/><span><b>{user.name}</b><small>{user.email}</small></span>{accountMenuOpen?<ChevronUp size={16}/>:<ChevronDown size={16}/>}</button>
     {accountMenuOpen&&<div className="account-popover" role="menu">

@@ -1,6 +1,7 @@
 import React,{useState}from'react';
 import{ArrowRight,Eye,EyeOff,FileJson2,KeyRound,Leaf,LockKeyhole,Mail,UserRound}from'lucide-react';
 import'./auth.css';
+import BrandLogo from'./BrandLogo.jsx';
 
 export default function AuthPage({onAuthenticate,onResetPassword,fileState,onChooseFile,onCreateFile,onReconnectFile,onUseCachedFile,onCreateFallbackFile,onImportFile,onResetFile}){
  const[mode,setMode]=useState('login'),[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState(''),[code,setCode]=useState(''),[mfaRequired,setMfaRequired]=useState(false),[showPassword,setShowPassword]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
@@ -32,7 +33,7 @@ export default function AuthPage({onAuthenticate,onResetPassword,fileState,onCho
  function changeMode(next){setMode(next);setError('');setNotice('');setMfaRequired(false);setCode('');setPassword('');setConfirmPassword('')}
  const fileReady=fileState.status==='ready'||fileState.status==='fallback-ready';
  const isRegister=mode==='register',isForgot=mode==='forgot';
- return <main className="auth-page"><section className="auth-card"><div className="auth-brand"><span className="auth-brand-icon"><Leaf size={20}/></span><span>Personal Ledger</span><small>BETA</small></div>
+ return <main className="auth-page"><section className="auth-card"><div className="auth-brand"><span className="auth-brand-icon"><BrandLogo size={32}/></span><span>Personal Ledger</span><small>BETA</small></div>
   {!fileReady?<><div className="auth-intro"><span className="auth-kicker">LOCAL ACCOUNT FILE</span><h1>{fileState.status==='loading'?'Preparing your ledger':fileState.status==='permission'?'Reconnect your file':'Choose an account file'}</h1><p>{fileState.status==='loading'?'Checking this browser for your saved file selection.':'Your account credentials will be saved in a JSON file on this device.'}</p></div>
    {fileState.fileName&&<p className="auth-file-status">Selected file: <b>{fileState.fileName}</b></p>}
    {fileState.error&&<p className="auth-error" role="alert">{fileState.error}</p>}
