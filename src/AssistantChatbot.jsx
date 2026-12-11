@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRight, MessageCircle, RotateCcw, Send, Sparkles, X } from 'lucide-react';
 import { QUICK_PROMPTS, answerLedgerQuery } from './assistantEngine.js';
 
@@ -18,8 +19,10 @@ export default function AssistantChatbot({
   categories,
   targets,
   dues,
+  monthlySavingsTargets,
   purses,
   incomeSources,
+  notices,
   month,
   prefs,
   fmt,
@@ -61,17 +64,24 @@ export default function AssistantChatbot({
       text: trimmed,
     };
 
+    const lastModuleId = [...messages]
+      .reverse()
+      .find((m) => m.role === 'assistant' && m.moduleId)?.moduleId;
+
     const reply = answerLedgerQuery(trimmed, {
       items,
       budgets,
       categories,
       targets,
       dues,
+      monthlySavingsTargets,
       purses,
       incomeSources,
+      notices,
       month,
       prefs,
       fmt,
+      lastModuleId,
     });
 
     const botMsg = {
@@ -79,6 +89,7 @@ export default function AssistantChatbot({
       role: 'assistant',
       text: reply.text,
       action: reply.action,
+      moduleId: reply.moduleId,
     };
 
     setMessages((prev) => [...prev, userMsg, botMsg]);
@@ -96,7 +107,7 @@ export default function AssistantChatbot({
     inputRef.current?.focus();
   }
 
-  return (
+  const dock = (
     <div className="assistant-dock" aria-live="polite">
       {open && (
         <section
@@ -208,4 +219,6 @@ export default function AssistantChatbot({
       </button>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(dock, document.body) : dock;
 }
