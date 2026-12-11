@@ -108,6 +108,22 @@ export async function signInLocalAccount({ email, password, code }) {
   return { user: publicAccount(account) };
 }
 
+export async function resetLocalPassword({ email, password, code }) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (cleanEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) throw new Error('Enter a valid email address.');
+  if (typeof password !== 'string' || password.length < 12 || password.length > 128) throw new Error('Use a password between 12 and 128 characters.');
+  const account = (await readLocalAccounts()).find(item => item.email === cleanEmail);
+  if (!account) throw new Error('No account with this email was found in the selected local file.');
+  if (account.mfaEnabled) {
+    if (!code) return { mfaRequired: true };
+    if (!await verifyTotp(account.mfaSecret, code)) throw new Error('The authenticator code is incorrect.');
+  }
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const passwordHash = await derivePassword(password, salt);
+  await updateAccount(account.id, { passwordSalt: bytesToHex(salt), passwordHash });
+  return { reset: true };
+}
+
 export function createAuthenticatorSetup(account) {
   const secret = base32Encode(crypto.getRandomValues(new Uint8Array(20)));
   const label = encodeURIComponent(`Personal Ledger:${account.email}`), issuer = encodeURIComponent('Personal Ledger');
