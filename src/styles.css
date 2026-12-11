@@ -123,3 +123,40 @@
 .top-expense-amount svg{color:#c97479}
 @media(max-width:1050px){.analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-main-grid,.analytics-sub-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.analytics-kpis{grid-template-columns:minmax(0,1fr)}.donut-layout{grid-template-columns:minmax(0,1fr)}.weekday-bars{gap:5px}.grouped-bars{gap:3px}.grouped-col small{font-size:7px}}
+
+/* Floating Assistant Chatbot */
+.assistant-dock{position:fixed;right:22px;bottom:22px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.assistant-dock>*{pointer-events:auto}
+.assistant-launcher{height:44px;padding:0 16px;border:1px solid #486c57;border-radius:999px;background:#547b65;color:#fff;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;box-shadow:0 10px 28px #24382d2e;transition:transform .16s ease,background .16s ease,box-shadow .16s ease}
+.assistant-launcher:hover{background:#416c53;transform:translateY(-2px);box-shadow:0 14px 32px #24382d38}
+.assistant-launcher.is-open{background:#34443d;border-color:#34443d}
+.assistant-panel{width:min(370px,calc(100vw - 32px));height:min(500px,calc(100vh - 104px));background:#fff;border:1px solid #e7ece8;border-radius:16px;box-shadow:0 20px 54px #1d31262e;display:flex;flex-direction:column;overflow:hidden;animation:rise .18s ease-out}
+.assistant-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border-bottom:1px solid #eef1ef;background:linear-gradient(135deg,#f6faf7,#fff)}
+.assistant-head-info{display:flex;align-items:center;gap:10px;min-width:0}
+.assistant-badge{width:32px;height:32px;border-radius:10px;background:#eaf4ed;color:#547b65;display:grid;place-items:center;flex:0 0 auto}
+.assistant-head-info h2{margin:0;font:700 13px Arial,sans-serif;color:#2c3931}
+.assistant-head-info small{display:block;margin-top:2px;font-size:9px;color:#8a9690}
+.assistant-head-actions{display:flex;align-items:center;gap:2px}
+.assistant-head-actions .icon-quiet{width:28px;height:28px;border-radius:7px}
+.assistant-head-actions .icon-quiet:hover{background:#eef4f0;color:#416853}
+.assistant-messages{flex:1;overflow-y:auto;padding:13px 14px;display:flex;flex-direction:column;gap:10px;background:#fbfcfb}
+.assistant-msg{display:flex}
+.assistant-msg-user{justify-content:flex-end}
+.assistant-msg-assistant{justify-content:flex-start}
+.assistant-bubble{max-width:86%;padding:10px 12px;border-radius:12px;font-size:11px;line-height:1.5}
+.assistant-bubble p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.assistant-msg-user .assistant-bubble{background:#547b65;color:#fff;border-bottom-right-radius:4px}
+.assistant-msg-assistant .assistant-bubble{background:#fff;color:#354239;border:1px solid #e9eeeb;border-bottom-left-radius:4px;box-shadow:0 1px 3px #1f33280a}
+.assistant-action-btn{margin-top:8px;padding:5px 9px;border:1px solid #dce8e0;border-radius:7px;background:#f4f8f5;color:#476b56;font-size:10px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.assistant-action-btn:hover{background:#e7f2ea}
+.assistant-chips{display:flex;gap:6px;padding:8px 12px;border-top:1px solid #f0f2f1;background:#fff;overflow-x:auto;scrollbar-width:none}
+.assistant-chips::-webkit-scrollbar{display:none}
+.assistant-chip{flex:0 0 auto;border:1px solid #e4ece6;background:#f7faf8;color:#4c6656;border-radius:999px;padding:5px 10px;font-size:10px;font-weight:600;white-space:nowrap}
+.assistant-chip:hover{background:#ebf4ee;border-color:#bfd4c5}
+.assistant-form{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #eef1ef;background:#fff}
+.assistant-form input{flex:1;min-width:0;height:36px;border:1px solid #e7ece8;border-radius:9px;padding:0 11px;font-size:11px;color:#2c3931;background:#fbfcfb}
+.assistant-form input:focus{border-color:#a9c5b2;background:#fff;outline:0;box-shadow:0 0 0 3px #edf4ef}
+.assistant-send{width:36px;height:36px;border:0;border-radius:9px;background:#547b65;color:#fff;display:grid;place-items:center;flex:0 0 auto;transition:background .15s}
+.assistant-send:hover:not(:disabled){background:#416c53}
+.assistant-send:disabled{opacity:.42;cursor:default}
+@media(max-width:600px){.assistant-dock{right:14px;bottom:14px}.assistant-panel{width:calc(100vw - 28px);height:min(460px,calc(100vh - 94px))}.assistant-launcher{height:40px;padding:0 14px;font-size:11px}}
