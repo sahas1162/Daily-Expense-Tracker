@@ -1,0 +1,453 @@
+/* Full-Site 3D Spatial & Tactile Design System */
+
+.three-d-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body {
+  background: radial-gradient(circle at 18% 12%, #eef6f0 0%, #f4f7f5 48%, #edf2ef 100%);
+  background-attachment: fixed;
+}
+
+.shell,
+.auth-page,
+.auth-loading {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-page {
+  background: transparent;
+}
+
+.main {
+  position: relative;
+  z-index: 1;
+}
+
+/* 3D Frosted Sidebar Monolith */
+.sidebar {
+  background: linear-gradient(175deg, rgba(255, 255, 255, 0.92), rgba(247, 250, 248, 0.88));
+  backdrop-filter: blur(18px);
+  border-right: 1px solid rgba(223, 232, 226, 0.9);
+  box-shadow:
+    6px 0 28px rgba(30, 48, 37, 0.08),
+    inset -1px 0 0 rgba(255, 255, 255, 0.9);
+}
+
+.topbar {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(226, 234, 229, 0.85);
+  box-shadow:
+    0 4px 20px rgba(31, 48, 38, 0.06),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* 3D Slab Cards & Panels with Pointer-Driven Tilt + Specular Glare */
+.stat,
+.panel,
+.auth-card,
+.auth-side-note,
+.budget-card,
+.target-card,
+.purse-card,
+.income-source-card,
+.lending-card,
+.lending-savings,
+.setting-card,
+.analytics-kpi,
+.side-note,
+.notification-settings,
+.purse-guidance,
+.mix-row {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(0);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(247, 250, 248, 0.92));
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(226, 234, 229, 0.95);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.98) inset,
+    0 5px 0 #dce6df,
+    0 14px 28px rgba(33, 53, 41, 0.1),
+    0 4px 10px rgba(33, 53, 41, 0.05);
+}
+
+.balance-stat {
+  background: linear-gradient(140deg, rgba(242, 249, 244, 0.97), rgba(251, 253, 251, 0.95) 65%, rgba(236, 245, 239, 0.94));
+}
+
+.side-note {
+  background: linear-gradient(155deg, rgba(242, 247, 243, 0.96), rgba(232, 241, 235, 0.92));
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 4px 0 #d1dfd6,
+    0 10px 22px rgba(33, 53, 41, 0.08);
+}
+
+.auth-side-note {
+  padding: 24px 22px;
+  border-radius: 18px;
+}
+
+.stat::after,
+.panel::after,
+.auth-card::after,
+.budget-card::after,
+.target-card::after,
+.purse-card::after,
+.income-source-card::after,
+.lending-card::after,
+.lending-savings::after,
+.setting-card::after,
+.analytics-kpi::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0.08) 45%,
+    transparent 70%
+  );
+  transition: opacity 0.22s ease;
+  z-index: 3;
+}
+
+.is-3d-tilting::after {
+  opacity: 1;
+}
+
+.stat:hover,
+.budget-card:hover,
+.target-card:hover,
+.purse-card:hover,
+.income-source-card:hover,
+.lending-card:hover,
+.analytics-kpi:hover,
+.mix-row:hover {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    0 8px 0 #d3dfd7,
+    0 22px 40px rgba(33, 53, 41, 0.14),
+    0 6px 14px rgba(33, 53, 41, 0.07);
+}
+
+.target-card.over-target,
+.lending-savings.over-limit {
+  background: linear-gradient(155deg, rgba(255, 253, 253, 0.97), rgba(255, 245, 245, 0.94));
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 5px 0 #ebd0d1,
+    0 14px 28px rgba(155, 65, 70, 0.11);
+}
+
+/* 3D Raised Icons, Avatars & Badges */
+.stat-icon,
+.bubble,
+.brand-icon,
+.auth-brand-icon,
+.auth-leaf-large,
+.income-source-icon,
+.target-bell,
+.lending-savings-icon,
+.lending-person-icon,
+.avatar,
+.assistant-badge,
+.tour-mark,
+.mix-icon,
+.notice-icon {
+  box-shadow:
+    0 3px 0 rgba(35, 55, 42, 0.1),
+    0 6px 14px rgba(35, 55, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  transform: translateZ(12px);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.stat:hover .stat-icon,
+.budget-card:hover .bubble,
+.purse-card:hover .purse-card-icon,
+.analytics-kpi:hover .stat-icon {
+  transform: translateZ(20px) scale(1.06);
+}
+
+.brand-icon,
+.auth-leaf-large {
+  animation: float3D 4.8s ease-in-out infinite;
+}
+
+@keyframes float3D {
+  0%, 100% { transform: perspective(500px) rotateY(-6deg) translateY(0px); }
+  50% { transform: perspective(500px) rotateY(8deg) translateY(-3px); }
+}
+
+/* 3D Tactile Push-Buttons */
+.primary,
+.auth-submit,
+.assistant-launcher {
+  position: relative;
+  border: 1px solid #486e58;
+  background: linear-gradient(180deg, #5f8a71 0%, #4e755f 100%);
+  box-shadow:
+    0 4px 0 #375745,
+    0 9px 18px rgba(45, 78, 59, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.primary:hover,
+.auth-submit:hover,
+.assistant-launcher:hover {
+  background: linear-gradient(180deg, #659177 0%, #49715a 100%);
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #375745,
+    0 14px 24px rgba(45, 78, 59, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.primary:active,
+.auth-submit:active,
+.assistant-launcher:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #375745,
+    0 3px 8px rgba(45, 78, 59, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.secondary,
+.account,
+.month-control button,
+.range-pills,
+.type-switch,
+.auth-file-actions > button,
+.auth-file-picker {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f8f6 100%);
+  border-color: #dde5e0;
+  box-shadow:
+    0 3px 0 #dbe3de,
+    0 6px 12px rgba(34, 54, 42, 0.07),
+    inset 0 1px 0 #ffffff;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.secondary:hover,
+.account:hover,
+.month-control button:hover,
+.auth-file-actions > button:hover,
+.auth-file-picker:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 0 #d3ddd6,
+    0 9px 16px rgba(34, 54, 42, 0.1),
+    inset 0 1px 0 #ffffff;
+}
+
+.secondary:active,
+.month-control button:active,
+.auth-file-actions > button:active,
+.auth-file-picker:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 #d3ddd6,
+    0 2px 5px rgba(34, 54, 42, 0.06);
+}
+
+.nav-item {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.nav-item:hover {
+  transform: translateX(3px);
+}
+
+.nav-item.active {
+  background: linear-gradient(180deg, #f2f8f4 0%, #e6f0ea 100%);
+  box-shadow:
+    0 3px 0 #d1e1d7,
+    0 6px 14px rgba(65, 104, 83, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transform: translateX(4px);
+}
+
+.range-pills button.active,
+.type-switch button.selected {
+  background: linear-gradient(180deg, #ffffff 0%, #eff5f1 100%);
+  box-shadow:
+    0 2px 0 #d4e1d8,
+    0 4px 8px rgba(45, 78, 59, 0.1),
+    inset 0 1px 0 #fff;
+}
+
+/* 3D Recessed Form Wells */
+.field input,
+.field select,
+.search,
+.amount-input,
+.auth-field > div,
+.date-filter,
+.filter-row select,
+.setting-line select,
+.due-editor .field textarea {
+  background: linear-gradient(180deg, #f6f8f7 0%, #ffffff 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(34, 54, 42, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* 3D Extruded Bar Charts (Dashboard & Analytics) */
+.bar-col > span,
+.grouped-pair span,
+.weekday-track i {
+  position: relative;
+  transform-style: preserve-3d;
+  box-shadow:
+    3px 0 0 rgba(67, 105, 82, 0.22),
+    4px 4px 10px rgba(34, 54, 42, 0.12),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55);
+  transition: height 0.3s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.bar-col:nth-child(3n) > span,
+.grouped-pair .bar-exp {
+  box-shadow:
+    3px 0 0 rgba(196, 138, 72, 0.26),
+    4px 4px 10px rgba(145, 95, 42, 0.12),
+    inset 0 2px 0 rgba(255, 255, 255, 0.6);
+}
+
+.bar-col:hover > span,
+.grouped-col:hover .grouped-pair span,
+.weekday-col:hover .weekday-track i {
+  transform: translateY(-3px) scaleX(1.08);
+  box-shadow:
+    4px 0 0 rgba(67, 105, 82, 0.3),
+    6px 8px 16px rgba(34, 54, 42, 0.18),
+    inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+
+.weekday-track {
+  box-shadow: inset 0 3px 6px rgba(34, 54, 42, 0.08), 0 1px 0 #fff;
+}
+
+/* 3D Tilted Donut Ring */
+.donut-wrap {
+  transform: perspective(650px) rotateX(22deg) rotateY(-8deg);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease;
+  filter: drop-shadow(0 14px 14px rgba(33, 53, 41, 0.18));
+}
+
+.donut-wrap:hover {
+  transform: perspective(650px) rotateX(8deg) rotateY(4deg) scale(1.04);
+  filter: drop-shadow(0 18px 20px rgba(33, 53, 41, 0.22));
+}
+
+/* 3D Recessed Progress Troughs & Glossy Bars */
+.progress,
+.target-progress,
+.report-track,
+.tour-progress {
+  box-shadow: inset 0 2px 4px rgba(30, 48, 37, 0.12), 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.progress i,
+.target-progress i,
+.report-track i,
+.tour-progress i {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 2px 6px rgba(65, 104, 83, 0.22);
+}
+
+/* 3D Interactive Table Rows */
+tbody tr {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+tbody tr:hover {
+  background: rgba(244, 249, 246, 0.9);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(33, 53, 41, 0.06);
+}
+
+/* 3D Modals, Popovers, Tour & Assistant */
+.modal,
+.app-tour-card,
+.account-popover,
+.notice-popover,
+.assistant-panel {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.98), rgba(246, 250, 247, 0.95));
+  border: 1px solid rgba(220, 231, 224, 0.95);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    0 6px 0 #d5e0d9,
+    0 28px 70px rgba(24, 42, 32, 0.26);
+  animation: rise3D 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rise3D {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-10deg) translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translateY(0) scale(1);
+  }
+}
+
+.assistant-bubble {
+  box-shadow:
+    0 3px 0 rgba(33, 53, 41, 0.08),
+    0 6px 14px rgba(33, 53, 41, 0.08);
+}
+
+.assistant-msg-user .assistant-bubble {
+  background: linear-gradient(180deg, #5d876e 0%, #4b725b 100%);
+  box-shadow:
+    0 3px 0 #375745,
+    0 8px 16px rgba(45, 78, 59, 0.22);
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .stat,
+  .panel,
+  .auth-card,
+  .auth-side-note,
+  .budget-card,
+  .target-card,
+  .purse-card,
+  .income-source-card,
+  .lending-card,
+  .lending-savings,
+  .setting-card,
+  .analytics-kpi,
+  .side-note,
+  .modal,
+  .app-tour-card,
+  .assistant-panel,
+  .donut-wrap,
+  .brand-icon,
+  .auth-leaf-large {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
