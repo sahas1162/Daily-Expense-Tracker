@@ -1,0 +1,5 @@
+{
+  "appId": "com.personalledger.app",
+  "appName": "Personal Ledger",
+  "webDir": "dist"
+}
